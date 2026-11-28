@@ -5,17 +5,18 @@ import {db} from '../db';
 import {receive,BusinessError} from './repository';
 import {transcriptionStatus} from './transcription';
 import {getInstagramConnection} from './metaCredentials';
+import {aiProvider} from './aiProvider';
 export function validSignature(raw:Buffer,signature:string|undefined,secret:string):boolean {
   if(!secret||!signature||!/^sha256=[a-f0-9]{64}$/.test(signature))return false;
   const expected=crypto.createHmac('sha256',secret).update(raw).digest();
   return crypto.timingSafeEqual(expected,Buffer.from(signature.slice(7),'hex'));
 }
-export async function connectionStatus(){return {
-  openai:!!process.env.OPENAI_API_KEY,
+export async function connectionStatus(){const ai=aiProvider();return {
+  openai:!!ai.key,
   whatsapp:!!(process.env.WHATSAPP_ACCESS_TOKEN&&process.env.WHATSAPP_PHONE_NUMBER_ID&&process.env.META_APP_SECRET&&process.env.META_VERIFY_TOKEN&&process.env.META_GRAPH_VERSION),
   instagram:!!(await getInstagramConnection())&&!!(process.env.META_APP_SECRET&&process.env.META_VERIFY_TOKEN&&process.env.META_GRAPH_VERSION),
   liveDelivery:process.env.ALLOW_LIVE_MESSAGES==='true',
-  model:process.env.OPENAI_MODEL||'gpt-4.1-mini',demo:process.env.AUTO_AI_PROVIDER==='demo',transcription:transcriptionStatus(),
+  model:ai.model,provider:ai.name,demo:process.env.AUTO_AI_PROVIDER==='demo',transcription:transcriptionStatus(),
 };}
 export const metaRouter=Router();
 async function configuredWhatsAppPhoneId():Promise<string|undefined>{

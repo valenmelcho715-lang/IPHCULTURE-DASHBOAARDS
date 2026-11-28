@@ -72,7 +72,7 @@ Se incluye un `Dockerfile` preparado para compilación y ejecución con Node 22.
 
 ### OpenAI
 
-Completar con el propietario el flujo seguro de creación de una clave nueva y confirmar primero dónde se guarda. El programa la lee de `OPENAI_API_KEY`; no incluye una clave real. El modelo es configurable mediante `OPENAI_MODEL` y inicialmente está preparado para `gpt-4.1-mini` con salida estructurada.
+Completar con el propietario el flujo seguro de creación de una clave nueva y confirmar primero dónde se guarda. El programa acepta `OPENAI_API_KEY` o `OPENROUTER_API_KEY`; no incluye una clave real. OpenRouter tiene prioridad cuando ambas existen y usa `OPENROUTER_MODEL` (por defecto `openai/gpt-4.1-mini`) contra su endpoint Responses API. OpenAI usa `OPENAI_MODEL` (por defecto `gpt-4.1-mini`). Ambos conservan la misma salida estructurada.
 
 Configurar las tarifas del modelo en Atención IA. El límite inicial de IA es USD 100 mensuales y usa una estimación de consumo. No incluye cargos de WhatsApp, hosting u otros servicios; no constituye una garantía de que el costo total quede debajo de USD 300. Antes de cambiar el modelo, actualizar sus tarifas y probar su calidad.
 
