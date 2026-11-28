@@ -438,11 +438,12 @@ test('La cotización distingue iPhone base, Pro, Pro Max, Plus y Mini',()=>{
 });
 test('Las alternativas de iPhone nunca incluyen accesorios',()=>{
   const items=[
-    {modelo:'Funda iPhone 17 Pro',categoria:'Accesorio',available:2,precio_venta_usd:25},
-    {modelo:'iPhone 13',categoria:'iPhone',available:1,precio_venta_usd:500},
-    {modelo:'MacBook Air',categoria:'MacBook',available:1,precio_venta_usd:900},
+    {producto:'Funda iPhone',modelo:'Funda iPhone 17 Pro',categoria:'iPhone',available:2,precio_venta_usd:25},
+    {producto:'Cabezal iPhone',modelo:'Cabezal iPhone USB-C',categoria:'iPhone',available:2,precio_venta_usd:150},
+    {producto:'iPhone',modelo:'iPhone 13 Abierto + cabezal',categoria:'iPhone',available:1,precio_venta_usd:500},
+    {producto:'MacBook',modelo:'MacBook Air',categoria:'MacBook',available:1,precio_venta_usd:900},
   ];
-  assert.deepEqual(commerce.alternativeStock(items,'iPhone 15 Pro').map(x=>x.modelo),['iPhone 13']);
+  assert.deepEqual(commerce.alternativeStock(items,'iPhone 15 Pro').map(x=>x.modelo),['iPhone 13 Abierto + cabezal']);
   assert.deepEqual(commerce.alternativeStock(items,'MacBook Pro').map(x=>x.modelo),['MacBook Air']);
 });
 test('No confirma dos reservas ni crea reservas sobre una oportunidad cerrada',async()=>{

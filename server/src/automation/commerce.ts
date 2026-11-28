@@ -26,19 +26,24 @@ export function matchingStock(items:any[],product:string):any[] {
 }
 export function productCategory(product:string):string|null {
   const value=product.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  // Debe evaluarse antes que "iPhone": en inventarios históricos hay
+  // accesorios cargados como "Funda iPhone" o "Cabezal iPhone".
+  if(/\b(?:accesorio|funda|cabezal|cargador|cable|protector|vidrio)\b/.test(value))return 'Accesorio';
   if(/\biphone\b/.test(value))return 'iPhone';
   if(/\bipad\b/.test(value))return 'iPad';
   if(/\bmacbook\b|\bmac\s*book\b/.test(value))return 'MacBook';
   if(/\bapple\s*watch\b|\biwatch\b/.test(value))return 'Apple Watch';
   if(/\bairpods?\b/.test(value))return 'AirPods';
   if(/\b(?:android|samsung|galaxy|xiaomi|motorola|moto|redmi)\b/.test(value))return 'Android';
-  if(/\b(?:accesorio|funda|cabezal|cargador|cable|protector|vidrio)\b/.test(value))return 'Accesorio';
   return null;
 }
 export function alternativeStock(items:any[],product:string,budgetUsd:number|null=null):any[] {
   const category=productCategory(product);
   if(!category)return [];
-  return items.filter(x=>Number(x.available)>0&&x.categoria===category&&(!budgetUsd||Number(x.precio_venta_usd)<=budgetUsd));
+  return items.filter(x=>{
+    const candidate=productCategory(String(x.producto||''))||productCategory(String(x.modelo||''))||x.categoria;
+    return Number(x.available)>0&&candidate===category&&(!budgetUsd||Number(x.precio_venta_usd)<=budgetUsd);
+  });
 }
 export function tradeValue(q:Qualification,s:Settings):{value:number|null;question?:string;manual?:boolean} {
   if(!q.tradeModel||!q.tradeBrand){
