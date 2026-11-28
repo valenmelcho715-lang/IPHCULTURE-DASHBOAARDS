@@ -4,7 +4,7 @@ import {extract} from './intelligence';
 import {settings,event,notifyTeam} from './schema';
 import {conversation,enqueueReply,transfer,nowIso,stopContact} from './repository';
 import {qualify,handoffReason,normalizePhone,EMPTY_QUALIFICATION,optedOut,windowOpen} from './domain';
-import {stockAvailable,matchingStock,tradeValue,quote,quoteText,slots,bookAppointment,money} from './commerce';
+import {stockAvailable,matchingStock,alternativeStock,tradeValue,quote,quoteText,slots,bookAppointment,money} from './commerce';
 import {courtesyReply,handoffReply,outOfStockReply,responseCopy,tradeEstimateReply} from './response-copy';
 const wantsProductImage=(text:string)=>/\b(foto|fotos|imagen|imágenes|imagenes|photo|picture)\b/i.test(text);
 export async function processJob(job:any){
@@ -53,7 +53,7 @@ export async function processJob(job:any){
       else if(!q.product)reply=q.tradeModel?`${tradeEstimateReply(money(tradeCredit))} ${responseCopy.askProduct}`:responseCopy.firstProductQuestion;
       else{
         const available=await stockAvailable();const matches=matchingStock(available,q.product);
-        if(!matches.length){const alternatives=available.filter(x=>Number(x.available)>0&&(!q.budgetUsd||Number(x.precio_venta_usd)<=q.budgetUsd)).slice(0,3);const firstContact=history.filter(m=>m.direction==='in').length===1;reply=outOfStockReply(q.product,alternatives,firstContact);if(!alternatives.length)handoff='Sin stock para la consulta';}
+        if(!matches.length){const alternatives=alternativeStock(available,q.product,q.budgetUsd).slice(0,3);const firstContact=history.filter(m=>m.direction==='in').length===1;reply=outOfStockReply(q.product,alternatives,firstContact);if(!alternatives.length)handoff='Sin stock para la consulta';}
         else if(matches.length>1){reply='Para ese modelo tengo estas opciones: '+matches.slice(0,4).map(x=>`${x.modelo} ${x.capacidad||''} ${x.color||''} (${x.condicion||'estado a confirmar'})`).join(' · ')+'. ¿Cuál preferís?';}
         else{const estimate=await quote(c.id,Number(matches[0].id),q.priceObjection,tradeCredit,q);const cardPayment=/tarjeta|cuotas?/i.test(String(q.payment||''));reply=quoteText(estimate)+(q.timeframe==='later'&&!c.followup_optin?' ¿Me autorizás a escribirte por acá en 48 horas para retomar esta consulta?':q.installments?'\n¿Te sirve esa opción?':cardPayment?'\n¿Cuál opción te sirve?':q.payment?' ¿Querés que veamos un turno para que lo conozcas?':' ¿Preferís abonar al contado o en cuotas?');if(wantsProductImage(String(last.text))){if(matches[0].image_url)productImage=String(matches[0].image_url);else reply+=' Todavía no tenemos una foto cargada de esta unidad.';}}
       }

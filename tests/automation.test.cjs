@@ -436,6 +436,15 @@ test('La cotización distingue iPhone base, Pro, Pro Max, Plus y Mini',()=>{
   assert.equal(commerce.matchingStock(items,'iPhone13 128GB').length,1);
   assert.equal(commerce.matchingStock(items,'iPhone').length,5);
 });
+test('Las alternativas de iPhone nunca incluyen accesorios',()=>{
+  const items=[
+    {modelo:'Funda iPhone 17 Pro',categoria:'Accesorio',available:2,precio_venta_usd:25},
+    {modelo:'iPhone 13',categoria:'iPhone',available:1,precio_venta_usd:500},
+    {modelo:'MacBook Air',categoria:'MacBook',available:1,precio_venta_usd:900},
+  ];
+  assert.deepEqual(commerce.alternativeStock(items,'iPhone 15 Pro').map(x=>x.modelo),['iPhone 13']);
+  assert.deepEqual(commerce.alternativeStock(items,'MacBook Pro').map(x=>x.modelo),['MacBook Air']);
+});
 test('No confirma dos reservas ni crea reservas sobre una oportunidad cerrada',async()=>{
   const st=await db.execute({sql:'INSERT INTO stock(producto,modelo,precio_venta_usd,cantidad) VALUES(?,?,?,?)',args:['iPhone','Equipo para reserva única',600,3]});
   const r=await input('Quiero reservar',{sandbox:false}),sid=Number(st.lastInsertRowid);

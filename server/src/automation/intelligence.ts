@@ -143,6 +143,8 @@ export async function extract(conversation:any,messages:any[]):Promise<Qualifica
   if(q.budgetUsd!==null&&(!Number.isFinite(q.budgetUsd)||q.budgetUsd<0))q.budgetUsd=null;
   if(q.tradeBattery!==null&&(!Number.isFinite(q.tradeBattery)||q.tradeBattery<1||q.tradeBattery>100))q.tradeBattery=null;
   if(q.installments!==null&&![1,2,3,6,9,12].includes(q.installments))q.installments=null;
+  // El modelo/capacidad buscado no puede filtrarse a los campos del equipo en canje.
+  if(!q.tradeBrand&&!q.tradeModel){q.tradeStorage=null;q.tradeBattery=null;q.tradeCondition=null;q.tradeRepaired=null;q.tradeInternalOk=null;}
   q.evidence=q.evidence.filter(x=>inbound.some(t=>t.includes(x))).slice(0,4);
   q.summary=String(q.summary||'').slice(0,1000);return q;
 }
